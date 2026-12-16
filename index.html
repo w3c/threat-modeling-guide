@@ -4,9 +4,9 @@
   <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
   <title>Threat Modeling Guide</title>
   <meta content="ED" name="w3c-status">
-  <meta content="Bikeshed version d113b2e81, updated Tue Jun 9 14:57:55 2026 -0700" name="generator">
+  <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://www.w3.org/TR/threat-modeling-guide/" rel="canonical">
-  <meta content="ff57fa6c99fb527b724a69373b2e30fb2f8fd635" name="revision">
+  <meta content="d93f0df258c09e0bb4ad5b2f3cea66b80f29d212" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>
 table.visual-terminology,
@@ -490,14 +490,17 @@ figure.table figcaption:not(.no-marker)::before {
     height: auto;
     max-height: 500px;
     overflow: auto;
+    margin: 0;
     padding: 0.5em 0.75em;
     font: small Helvetica Neue, sans-serif, Droid Sans Fallback;
     background: var(--dfnpanel-bg);
     color: var(--dfnpanel-text);
     border: outset 0.2em;
     white-space: normal; /* in case it's moved into a pre */
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 }
-.dfn-panel:not(.on) { display: none; }
 .dfn-panel * { margin: 0; padding: 0; text-indent: 0; }
 .dfn-panel > b { display: block; }
 .dfn-panel a { color: var(--dfnpanel-text); }
@@ -517,6 +520,9 @@ figure.table figcaption:not(.no-marker)::before {
 .dfn-panel.activated {
     display: inline-block;
     position: fixed;
+    position-area: none;
+    top: auto;
+    right: auto;
     left: 8px;
     bottom: 2em;
     margin: 0 auto;
@@ -573,7 +579,8 @@ figure.table figcaption:not(.no-marker)::before {
     opacity: 1;
 }
 
-.dfn-paneled[role="button"] { cursor: help; }
+.dfn-paneled { cursor: help; }
+.dfn-paneled > .dfn-panelbutton { all: unset; }
 
 .highlighted {
     animation: target-fade 3s;
@@ -712,7 +719,7 @@ dfn > a.self-link::before      { content: "#"; }
 </p>
    <h1 class="no-ref p-name" id="title">Threat Modeling Guide</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#ED">Editor’s Draft</a>,
-    <time class="dt-updated" datetime="2026-06-23">23 June 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-16">16 December 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -1235,6 +1242,10 @@ through interfaces. The model of the system should describe a typical
 deployment, showing how the specification fits into real-world systems.
 These system boundaries illustrate flows and elements from which threats
 might arise.</p>
+   <p class="note" role="note"><span class="marker">Note:</span> A <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑤">trust boundary</a> should make the relevant change in authority,
+privilege, responsibility, or <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②③">assumption</a> visible. If a boundary appears to
+cut through an <a data-link-type="dfn" href="#element" id="ref-for-element⑨">element</a>, split the element or use a focused sub-diagram so
+the model shows what crosses the boundary and how that crossing is protected.</p>
    <p>This is similar to geographical maps. Not only can it be useful to have
 various levels of zoom, it can be useful to have different information
 (e.g., satellite images, street map, topographic map) presented in
@@ -2265,7 +2276,7 @@ diagram element, flow, trust boundary, use case, or stakeholder.</p>
    <h3 class="heading settled" id="applying-frameworks-to-model-elements"><span class="content">Applying frameworks to model elements</span><a class="self-link" href="#applying-frameworks-to-model-elements"></a></h3>
    <p>Threat modeling starts from the model of the <a data-link-type="dfn" href="#system-under-analysis" id="ref-for-system-under-analysis②④">system under analysis</a>.
 Frameworks are useful when they help a group ask concrete questions about
-that model. A group can apply a framework to a <a data-link-type="dfn" href="#dfn-process" id="ref-for-dfn-process③">process</a>, <a data-link-type="dfn" href="#dfn-flow" id="ref-for-dfn-flow⑥">flow</a>, <a data-link-type="dfn" href="#dfn-data-store" id="ref-for-dfn-data-store③">data store</a>, <a data-link-type="dfn" href="#dfn-data-object" id="ref-for-dfn-data-object③">data object</a>, <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑤">trust boundary</a>, use case, stakeholder, or
+that model. A group can apply a framework to a <a data-link-type="dfn" href="#dfn-process" id="ref-for-dfn-process③">process</a>, <a data-link-type="dfn" href="#dfn-flow" id="ref-for-dfn-flow⑥">flow</a>, <a data-link-type="dfn" href="#dfn-data-store" id="ref-for-dfn-data-store③">data store</a>, <a data-link-type="dfn" href="#dfn-data-object" id="ref-for-dfn-data-object③">data object</a>, <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑥">trust boundary</a>, use case, stakeholder, or
 deployment assumption.</p>
    <p>Use the framework to ask what can go wrong, identify the affected property
 or stakeholder interest, and document the response or <a data-link-type="dfn" href="#remaining-threat" id="ref-for-remaining-threat①③">remaining threat</a>.</p>
@@ -2328,18 +2339,18 @@ For example, Same Origin Policy and CORS use origins to decide when one
 resource may read from, send to, or otherwise interact with another resource
 <a data-link-type="biblio" href="#biblio-rfc6454" title="The Web Origin Concept">[RFC6454]</a> <a data-link-type="biblio" href="#biblio-fetch" title="Fetch Standard">[FETCH]</a> <a data-link-type="biblio" href="#biblio-cors-for-developers" title="CORS for Developers">[CORS-FOR-DEVELOPERS]</a>.</p>
    <p>In this Guide, authority is used in the security sense, not merely as the
-syntactic URL authority component. A useful <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑥">trust boundary</a> identifies a
+syntactic URL authority component. A useful <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑦">trust boundary</a> identifies a
 change in control, privilege, operational responsibility, or assumption that
 matters to the analysis.</p>
-   <p>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="trust-domain">trust domain</dfn> is a set of <a data-link-type="dfn" href="#element" id="ref-for-element⑨">elements</a> that share a common
+   <p>A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="trust-domain">trust domain</dfn> is a set of <a data-link-type="dfn" href="#element" id="ref-for-element①⓪">elements</a> that share a common
 <a data-link-type="dfn" href="#authority" id="ref-for-authority①">authority</a>, privilege model, operational responsibility, or set of
-security <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②③">assumptions</a>. A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="dfn-threat-boundary">threat boundary</dfn>
-is treated as closely related to a <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑦">trust boundary</a>. A
+security <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②④">assumptions</a>. A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="dfn-threat-boundary">threat boundary</dfn>
+is treated as closely related to a <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑧">trust boundary</a>. A
 <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="dfn-threat-container">threat container</dfn> is a collection of
-<a data-link-type="dfn" href="#element" id="ref-for-element①⓪">elements</a> treated as being within the same boundary because they are
+<a data-link-type="dfn" href="#element" id="ref-for-element①①">elements</a> treated as being within the same boundary because they are
 secured, controlled, operated, or trusted under a common <a data-link-type="dfn" href="#authority" id="ref-for-authority②">authority</a> or set
-of <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②④">assumptions</a>.</p>
-   <p>Diagrams may use <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑧">trust boundaries</a>, <a data-link-type="dfn" href="#dfn-threat-boundary" id="ref-for-dfn-threat-boundary">threat boundaries</a>, or
+of <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②⑤">assumptions</a>.</p>
+   <p>Diagrams may use <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑨">trust boundaries</a>, <a data-link-type="dfn" href="#dfn-threat-boundary" id="ref-for-dfn-threat-boundary">threat boundaries</a>, or
 <a data-link-type="dfn" href="#dfn-threat-container" id="ref-for-dfn-threat-container">threat containers</a>, depending on the notation. The useful distinction is
 whether the boundary marks a change in authority, privilege, responsibility,
 or assumption.</p>
@@ -2348,7 +2359,7 @@ or assumption.</p>
 violated in the <a data-link-type="dfn" href="#system-under-analysis" id="ref-for-system-under-analysis②⑥">system under analysis</a>.</p>
    <h4 class="heading settled" id="stride"><span class="content">STRIDE</span><a class="self-link" href="#stride"></a></h4>
    <p>STRIDE is a security threat analysis framework that helps groups ask what can
-go wrong for each relevant <a data-link-type="dfn" href="#element" id="ref-for-element①①">element</a>, <a data-link-type="dfn" href="#dfn-flow" id="ref-for-dfn-flow⑨">flow</a>, <a data-link-type="dfn" href="#dfn-data-store" id="ref-for-dfn-data-store⑦">data store</a>, or <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary⑨">trust boundary</a> in the <a data-link-type="dfn" href="#threat-model" id="ref-for-threat-model④①">threat model</a> <a data-link-type="biblio" href="#biblio-shostack2014" title="Threat Modeling: Designing for Security">[SHOSTACK2014]</a>.</p>
+go wrong for each relevant <a data-link-type="dfn" href="#element" id="ref-for-element①②">element</a>, <a data-link-type="dfn" href="#dfn-flow" id="ref-for-dfn-flow⑨">flow</a>, <a data-link-type="dfn" href="#dfn-data-store" id="ref-for-dfn-data-store⑦">data store</a>, or <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary①⓪">trust boundary</a> in the <a data-link-type="dfn" href="#threat-model" id="ref-for-threat-model④①">threat model</a> <a data-link-type="biblio" href="#biblio-shostack2014" title="Threat Modeling: Designing for Security">[SHOSTACK2014]</a>.</p>
    <p>The STRIDE prompts are:</p>
    <ul>
     <li data-md>
@@ -2434,11 +2445,11 @@ the <a data-link-type="dfn" href="#system-under-analysis" id="ref-for-system-und
      <p>describe the possible <a data-link-type="dfn" href="#harm" id="ref-for-harm②⓪">harm</a>;</p>
     <li data-md>
      <p>identify the system behavior, capability, deployment pattern, incentive,
- governance decision, user interaction, or <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②⑤">assumption</a> that could create
+ governance decision, user interaction, or <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②⑥">assumption</a> that could create
  the condition for that harm;</p>
     <li data-md>
-     <p>connect that pathway to a <a data-link-type="dfn" href="#diagram" id="ref-for-diagram①④">diagram</a> <a data-link-type="dfn" href="#element" id="ref-for-element①②">element</a>, <a data-link-type="dfn" href="#dfn-flow" id="ref-for-dfn-flow①⓪">flow</a>,
- <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary①⓪">trust boundary</a>, use case, stakeholder relationship, or responsibility
+     <p>connect that pathway to a <a data-link-type="dfn" href="#diagram" id="ref-for-diagram①④">diagram</a> <a data-link-type="dfn" href="#element" id="ref-for-element①③">element</a>, <a data-link-type="dfn" href="#dfn-flow" id="ref-for-dfn-flow①⓪">flow</a>,
+ <a data-link-type="dfn" href="#dfn-trust-boundary" id="ref-for-dfn-trust-boundary①①">trust boundary</a>, use case, stakeholder relationship, or responsibility
  boundary where possible; and</p>
     <li data-md>
      <p>write the <a data-link-type="dfn" href="#socio-technical-threat" id="ref-for-socio-technical-threat⑦">socio-technical threat</a> as the pathway from the system to
@@ -2508,7 +2519,7 @@ response. The ERTA set of threat responses avoids this problem. As this Guide
 uses both "threats" and "risks", it recommends ERTA for documenting threat
 responses.</p>
    <p>When a threat is transferred, the <a data-link-type="dfn" href="#threat-model" id="ref-for-threat-model④③">threat model</a> should say who is expected
-to handle it and what <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②⑥">assumption</a> makes that transfer reasonable. When a
+to handle it and what <a data-link-type="dfn" href="#assumption" id="ref-for-assumption②⑦">assumption</a> makes that transfer reasonable. When a
 threat is reduced, the threat is not eliminated; any <a data-link-type="dfn" href="#remaining-threat" id="ref-for-remaining-threat①⑥">remaining threat</a>
 should be documented and either accepted, transferred, or addressed by
 further work. When responsibility is transferred to the user, the relevant
@@ -2678,7 +2689,7 @@ helps that decision <a data-link-type="biblio" href="#biblio-shostack-risk-tm" t
    <dt id="biblio-wcag22">[WCAG22]
    <dd>Michael Cooper; et al. <a href="https://w3c.github.io/wcag/guidelines/22/"><cite>Web Content Accessibility Guidelines (WCAG) 2.2</cite></a>. URL: <a href="https://w3c.github.io/wcag/guidelines/22/">https://w3c.github.io/wcag/guidelines/22/</a>
    <dt id="biblio-web-sustainability-guidelines">[WEB-SUSTAINABILITY-GUIDELINES]
-   <dd>Rose Newell. <a href="https://w3c.github.io/sustainableweb-wsg/"><cite>Web Sustainability Guidelines (WSG)</cite></a>. URL: <a href="https://w3c.github.io/sustainableweb-wsg/">https://w3c.github.io/sustainableweb-wsg/</a>
+   <dd>Alexander Dawson; Rose Newell. <a href="https://w3c.github.io/sustainableweb-wsg/"><cite>Web Sustainability Guidelines (WSG)</cite></a>. URL: <a href="https://w3c.github.io/sustainableweb-wsg/">https://w3c.github.io/sustainableweb-wsg/</a>
   </dl>
 <script>/* Boilerplate: script-dom-helper */
 "use strict";
@@ -2883,7 +2894,7 @@ let dfnPanelData = {
 "adversary": {"dfnID":"adversary","dfnText":"adversary","external":false,"refSections":[{"refs":[{"id":"ref-for-adversary"}],"title":"Threat sources, actors, and threat kinds"}],"url":"#adversary"},
 "analysis-framework": {"dfnID":"analysis-framework","dfnText":"analysis framework","external":false,"refSections":[{"refs":[{"id":"ref-for-analysis-framework"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-analysis-framework\u2460"}],"title":"1.1.3. What can go wrong, and what harms may result?"}],"url":"#analysis-framework"},
 "asset": {"dfnID":"asset","dfnText":"asset","external":false,"refSections":[{"refs":[{"id":"ref-for-asset"}],"title":"1. Introduction"}],"url":"#asset"},
-"assumption": {"dfnID":"assumption","dfnText":"assumption","external":false,"refSections":[{"refs":[{"id":"ref-for-assumption"},{"id":"ref-for-assumption\u2460"},{"id":"ref-for-assumption\u2461"},{"id":"ref-for-assumption\u2462"},{"id":"ref-for-assumption\u2463"},{"id":"ref-for-assumption\u2464"},{"id":"ref-for-assumption\u2465"},{"id":"ref-for-assumption\u2466"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-assumption\u2467"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-assumption\u2468"},{"id":"ref-for-assumption\u2460\u24ea"},{"id":"ref-for-assumption\u2460\u2460"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-assumption\u2460\u2461"},{"id":"ref-for-assumption\u2460\u2462"}],"title":"1.1.4. How are those threats and resulting harms addressed, and where is the response documented?"},{"refs":[{"id":"ref-for-assumption\u2460\u2463"},{"id":"ref-for-assumption\u2460\u2464"}],"title":"1.1.5. Is the analysis good enough for the current stage of the specification?"},{"refs":[{"id":"ref-for-assumption\u2460\u2465"}],"title":"1.2. When to Threat Model"},{"refs":[{"id":"ref-for-assumption\u2460\u2466"},{"id":"ref-for-assumption\u2460\u2467"},{"id":"ref-for-assumption\u2460\u2468"},{"id":"ref-for-assumption\u2461\u24ea"},{"id":"ref-for-assumption\u2461\u2460"},{"id":"ref-for-assumption\u2461\u2461"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-assumption\u2461\u2462"},{"id":"ref-for-assumption\u2461\u2463"}],"title":"Authority and trust boundaries"},{"refs":[{"id":"ref-for-assumption\u2461\u2464"}],"title":"Identifying socio-technical threats from harms"},{"refs":[{"id":"ref-for-assumption\u2461\u2465"}],"title":"Mnemonic"}],"url":"#assumption"},
+"assumption": {"dfnID":"assumption","dfnText":"assumption","external":false,"refSections":[{"refs":[{"id":"ref-for-assumption"},{"id":"ref-for-assumption\u2460"},{"id":"ref-for-assumption\u2461"},{"id":"ref-for-assumption\u2462"},{"id":"ref-for-assumption\u2463"},{"id":"ref-for-assumption\u2464"},{"id":"ref-for-assumption\u2465"},{"id":"ref-for-assumption\u2466"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-assumption\u2467"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-assumption\u2468"},{"id":"ref-for-assumption\u2460\u24ea"},{"id":"ref-for-assumption\u2460\u2460"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-assumption\u2460\u2461"},{"id":"ref-for-assumption\u2460\u2462"}],"title":"1.1.4. How are those threats and resulting harms addressed, and where is the response documented?"},{"refs":[{"id":"ref-for-assumption\u2460\u2463"},{"id":"ref-for-assumption\u2460\u2464"}],"title":"1.1.5. Is the analysis good enough for the current stage of the specification?"},{"refs":[{"id":"ref-for-assumption\u2460\u2465"}],"title":"1.2. When to Threat Model"},{"refs":[{"id":"ref-for-assumption\u2460\u2466"},{"id":"ref-for-assumption\u2460\u2467"},{"id":"ref-for-assumption\u2460\u2468"},{"id":"ref-for-assumption\u2461\u24ea"},{"id":"ref-for-assumption\u2461\u2460"},{"id":"ref-for-assumption\u2461\u2461"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-assumption\u2461\u2462"}],"title":"2.2.1. Model the system"},{"refs":[{"id":"ref-for-assumption\u2461\u2463"},{"id":"ref-for-assumption\u2461\u2464"}],"title":"Authority and trust boundaries"},{"refs":[{"id":"ref-for-assumption\u2461\u2465"}],"title":"Identifying socio-technical threats from harms"},{"refs":[{"id":"ref-for-assumption\u2461\u2466"}],"title":"Mnemonic"}],"url":"#assumption"},
 "attack": {"dfnID":"attack","dfnText":"attack","external":false,"refSections":[{"refs":[{"id":"ref-for-attack"},{"id":"ref-for-attack\u2460"}],"title":"Threat sources, actors, and threat kinds"},{"refs":[{"id":"ref-for-attack\u2461"}],"title":"Mnemonic"}],"url":"#attack"},
 "authority": {"dfnID":"authority","dfnText":"authority","external":false,"refSections":[{"refs":[{"id":"ref-for-authority"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-authority\u2460"},{"id":"ref-for-authority\u2461"}],"title":"Authority and trust boundaries"}],"url":"#authority"},
 "control": {"dfnID":"control","dfnText":"control","external":false,"refSections":[{"refs":[{"id":"ref-for-control"}],"title":"1.4. Core Terminology"}],"url":"#control"},
@@ -2896,9 +2907,9 @@ let dfnPanelData = {
 "dfn-process": {"dfnID":"dfn-process","dfnText":"process","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-process"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-dfn-process\u2460"},{"id":"ref-for-dfn-process\u2461"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-dfn-process\u2462"}],"title":"Applying frameworks to model elements"},{"refs":[{"id":"ref-for-dfn-process\u2463"}],"title":"Data stores and data objects"}],"url":"#dfn-process"},
 "dfn-threat-boundary": {"dfnID":"dfn-threat-boundary","dfnText":"threat boundary","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-threat-boundary"}],"title":"Authority and trust boundaries"}],"url":"#dfn-threat-boundary"},
 "dfn-threat-container": {"dfnID":"dfn-threat-container","dfnText":"threat container","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-threat-container"}],"title":"Authority and trust boundaries"}],"url":"#dfn-threat-container"},
-"dfn-trust-boundary": {"dfnID":"dfn-trust-boundary","dfnText":"trust boundary","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-trust-boundary"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2460"},{"id":"ref-for-dfn-trust-boundary\u2461"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2462"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2463"}],"title":"1.1.5. Is the analysis good enough for the current stage of the specification?"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2464"}],"title":"Applying frameworks to model elements"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2465"},{"id":"ref-for-dfn-trust-boundary\u2466"},{"id":"ref-for-dfn-trust-boundary\u2467"}],"title":"Authority and trust boundaries"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2468"}],"title":"STRIDE"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2460\u24ea"}],"title":"Identifying socio-technical threats from harms"}],"url":"#dfn-trust-boundary"},
+"dfn-trust-boundary": {"dfnID":"dfn-trust-boundary","dfnText":"trust boundary","external":false,"refSections":[{"refs":[{"id":"ref-for-dfn-trust-boundary"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2460"},{"id":"ref-for-dfn-trust-boundary\u2461"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2462"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2463"}],"title":"1.1.5. Is the analysis good enough for the current stage of the specification?"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2464"}],"title":"2.2.1. Model the system"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2465"}],"title":"Applying frameworks to model elements"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2466"},{"id":"ref-for-dfn-trust-boundary\u2467"},{"id":"ref-for-dfn-trust-boundary\u2468"}],"title":"Authority and trust boundaries"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2460\u24ea"}],"title":"STRIDE"},{"refs":[{"id":"ref-for-dfn-trust-boundary\u2460\u2460"}],"title":"Identifying socio-technical threats from harms"}],"url":"#dfn-trust-boundary"},
 "diagram": {"dfnID":"diagram","dfnText":"diagram","external":false,"refSections":[{"refs":[{"id":"ref-for-diagram"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-diagram\u2460"},{"id":"ref-for-diagram\u2461"},{"id":"ref-for-diagram\u2462"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-diagram\u2463"},{"id":"ref-for-diagram\u2464"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-diagram\u2465"},{"id":"ref-for-diagram\u2466"},{"id":"ref-for-diagram\u2467"},{"id":"ref-for-diagram\u2468"},{"id":"ref-for-diagram\u2460\u24ea"},{"id":"ref-for-diagram\u2460\u2460"},{"id":"ref-for-diagram\u2460\u2461"},{"id":"ref-for-diagram\u2460\u2462"}],"title":"1.1.5. Is the analysis good enough for the current stage of the specification?"},{"refs":[{"id":"ref-for-diagram\u2460\u2463"}],"title":"Identifying socio-technical threats from harms"}],"url":"#diagram"},
-"element": {"dfnID":"element","dfnText":"element","external":false,"refSections":[{"refs":[{"id":"ref-for-element"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-element\u2460"},{"id":"ref-for-element\u2461"},{"id":"ref-for-element\u2462"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-element\u2463"},{"id":"ref-for-element\u2464"},{"id":"ref-for-element\u2465"},{"id":"ref-for-element\u2466"},{"id":"ref-for-element\u2467"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-element\u2468"},{"id":"ref-for-element\u2460\u24ea"}],"title":"Authority and trust boundaries"},{"refs":[{"id":"ref-for-element\u2460\u2460"}],"title":"STRIDE"},{"refs":[{"id":"ref-for-element\u2460\u2461"}],"title":"Identifying socio-technical threats from harms"}],"url":"#element"},
+"element": {"dfnID":"element","dfnText":"element","external":false,"refSections":[{"refs":[{"id":"ref-for-element"}],"title":"1.1.1. What is being specified?"},{"refs":[{"id":"ref-for-element\u2460"},{"id":"ref-for-element\u2461"},{"id":"ref-for-element\u2462"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-element\u2463"},{"id":"ref-for-element\u2464"},{"id":"ref-for-element\u2465"},{"id":"ref-for-element\u2466"},{"id":"ref-for-element\u2467"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-element\u2468"}],"title":"2.2.1. Model the system"},{"refs":[{"id":"ref-for-element\u2460\u24ea"},{"id":"ref-for-element\u2460\u2460"}],"title":"Authority and trust boundaries"},{"refs":[{"id":"ref-for-element\u2460\u2461"}],"title":"STRIDE"},{"refs":[{"id":"ref-for-element\u2460\u2462"}],"title":"Identifying socio-technical threats from harms"}],"url":"#element"},
 "erta-mnemonic": {"dfnID":"erta-mnemonic","dfnText":"ERTA mnemonic","external":false,"refSections":[{"refs":[{"id":"ref-for-erta-mnemonic"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-erta-mnemonic\u2460"}],"title":"2.2.4. Consider Responses"}],"url":"#erta-mnemonic"},
 "external-threat": {"dfnID":"external-threat","dfnText":"external threat","external":false,"refSections":[{"refs":[{"id":"ref-for-external-threat"}],"title":"2.2.3. Identify & Evaluate Threats"}],"url":"#external-threat"},
 "harm": {"dfnID":"harm","dfnText":"harm","external":false,"refSections":[{"refs":[{"id":"ref-for-harm"},{"id":"ref-for-harm\u2460"},{"id":"ref-for-harm\u2461"},{"id":"ref-for-harm\u2462"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-harm\u2463"},{"id":"ref-for-harm\u2464"},{"id":"ref-for-harm\u2465"},{"id":"ref-for-harm\u2466"},{"id":"ref-for-harm\u2467"},{"id":"ref-for-harm\u2468"}],"title":"1.1.3. What can go wrong, and what harms may result?"},{"refs":[{"id":"ref-for-harm\u2460\u24ea"}],"title":"1.1.4. How are those threats and resulting harms addressed, and where is the response documented?"},{"refs":[{"id":"ref-for-harm\u2460\u2460"}],"title":"1.1.5. Is the analysis good enough for the current stage of the specification?"},{"refs":[{"id":"ref-for-harm\u2460\u2461"},{"id":"ref-for-harm\u2460\u2462"},{"id":"ref-for-harm\u2460\u2463"},{"id":"ref-for-harm\u2460\u2464"},{"id":"ref-for-harm\u2460\u2465"}],"title":"1.4. Core Terminology"},{"refs":[{"id":"ref-for-harm\u2460\u2466"},{"id":"ref-for-harm\u2460\u2467"}],"title":"Socio-technical threats and harms analysis frameworks"},{"refs":[{"id":"ref-for-harm\u2460\u2468"},{"id":"ref-for-harm\u2461\u24ea"}],"title":"Identifying socio-technical threats from harms"},{"refs":[{"id":"ref-for-harm\u2461\u2460"}],"title":"Appendix 3: ERTA Threat Response Framework"},{"refs":[{"id":"ref-for-harm\u2461\u2461"}],"title":"Mnemonic"},{"refs":[{"id":"ref-for-harm\u2461\u2462"}],"title":"Relationship between Threat Modeling and Risk Assessment"}],"url":"#harm"},
@@ -2931,16 +2942,6 @@ let dfnPanelData = {
 
 document.addEventListener("DOMContentLoaded", ()=>{
     genAllDfnPanels();
-
-    document.body.addEventListener("click", (e) => {
-        // If not handled already, just hide all dfn panels.
-        hideAllDfnPanels();
-    });
-});
-
-window.addEventListener("resize", () => {
-    // Pin any visible dfn panel
-    queryAll(".dfn-panel.on, .dfn-panel.activated").forEach(el=>positionDfnPanel(el));
 });
 
 function genAllDfnPanels() {
@@ -2952,16 +2953,17 @@ function genAllDfnPanels() {
             continue;
         }
         dfn.panelData = panelData;
-        insertDfnPopupAction(dfn);
+        genDfnPanel(dfn, panelData);
     }
 }
 
 function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
-    const dfnPanel = mk.aside({
-        class: "dfn-panel on",
+    const dfnPanel = mk.dialog({
+        class: "dfn-panel",
         id: `infopanel-for-${dfnID}`,
+        popover: "hint",
         "data-for": dfnID,
-        "aria-labelled-by":`infopaneltitle-for-${dfnID}`,
+        "aria-labelledby": `infopaneltitle-for-${dfnID}`,
         },
         mk.span({id:`infopaneltitle-for-${dfnID}`, style:"display:none"},
             `Info about the '${dfnText}' ${external?"external":""} reference.`),
@@ -2993,106 +2995,34 @@ function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
         event.stopPropagation();
         refocusOnTarget(event);
     });
-    dfnPanel.addEventListener('keydown', (event) => {
-        if(event.keyCode == 27) { // Escape key
-            hideDfnPanel({dfnPanel});
-            event.stopPropagation();
-            event.preventDefault();
+
+    dfnPanel.addEventListener('toggle', event=>{
+        if(event.newState == "closed") {
+            unpinDfnPanel(dfnPanel);
         }
     });
 
     dfnPanel.dfn = dfn;
     dfn.dfnPanel = dfnPanel;
+    dfn.after(dfnPanel);
+    const button = mk.button(
+        {
+            class:"dfn-panelbutton",
+            "popovertarget":dfnPanel.id
+        },
+        ...dfn.childNodes
+    );
+    dfn.append(button);
     return dfnPanel;
-}
-
-
-
-function hideAllDfnPanels() {
-    // Delete the currently-active dfn panel.
-    queryAll(".dfn-panel").forEach(dfnPanel=>hideDfnPanel({dfnPanel}));
-}
-
-function showDfnPanel(dfn) {
-    hideAllDfnPanels(); // Only display one at a time.
-
-    dfn.setAttribute("aria-expanded", "true");
-
-    const dfnPanel = genDfnPanel(dfn, dfn.panelData);
-
-    // Give the dfn a unique tabindex, and then
-    // give all the tabbable panel bits successive indexes.
-    let tabIndex = 100;
-    dfn.tabIndex = tabIndex++;
-    const tabbable = dfnPanel.querySelectorAll(":is(a, button)");
-    for (const el of tabbable) {
-        el.tabIndex = tabIndex++;
-    }
-
-    append(document.body, dfnPanel);
-    positionDfnPanel(dfnPanel);
-}
-
-function positionDfnPanel(dfnPanel) {
-    const dfn = dfnPanel.dfn;
-    const dfnPos = getBounds(dfn);
-    dfnPanel.style.top = dfnPos.bottom + "px";
-    dfnPanel.style.left = dfnPos.left + "px";
-
-    const panelPos = dfnPanel.getBoundingClientRect();
-    const panelMargin = 8;
-    const maxRight = document.body.parentNode.clientWidth - panelMargin;
-    if (panelPos.right > maxRight) {
-        const overflowAmount = panelPos.right - maxRight;
-        const newLeft = Math.max(panelMargin, dfnPos.left - overflowAmount);
-        dfnPanel.style.left = newLeft + "px";
-    }
 }
 
 function pinDfnPanel(dfnPanel) {
     // Switch it to "activated" state, which pins it.
     dfnPanel.classList.add("activated");
-    dfnPanel.style.position = "fixed";
-    dfnPanel.style.left = null;
-    dfnPanel.style.top = null;
 }
 
-function hideDfnPanel({dfn, dfnPanel}) {
-    if(!dfnPanel) dfnPanel = dfn.dfnPanel;
-    if(!dfn) dfn = dfnPanel.dfn;
-    dfn.dfnPanel = undefined;
-    dfnPanel.dfn = undefined;
-    dfn.setAttribute("aria-expanded", "false");
-    dfn.tabIndex = undefined;
-    dfnPanel.remove()
-}
-
-function toggleDfnPanel(dfn) {
-    if(dfn.dfnPanel) {
-        hideDfnPanel(dfn);
-    } else {
-        showDfnPanel(dfn);
-    }
-}
-
-function insertDfnPopupAction(dfn) {
-    dfn.setAttribute('role', 'button');
-    dfn.setAttribute('aria-expanded', 'false')
-    dfn.tabIndex = 0;
-    dfn.classList.add('has-dfn-panel');
-    dfn.addEventListener('click', (event) => {
-        toggleDfnPanel(dfn);
-        event.stopPropagation();
-    });
-    dfn.addEventListener('keypress', (event) => {
-        const kc = event.keyCode;
-        // 32->Space, 13->Enter
-        if(kc == 32 || kc == 13) {
-            toggleDfnPanel(dfn);
-            event.stopPropagation();
-            event.preventDefault();
-        }
-    });
+function unpinDfnPanel(dfnPanel) {
+    dfnPanel.classList.remove("activated");
 }
 
 function refocusOnTarget(event) {
@@ -3102,21 +3032,6 @@ function refocusOnTarget(event) {
         // This is needed after browser scrolls to the destination.
         target.focus();
     });
-}
-
-// TODO: shared util
-// Returns the root-level absolute position {left and top} of element.
-function getBounds(el, relativeTo=document.body) {
-    const relativeRect = relativeTo.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    const top = elRect.top - relativeRect.top;
-    const left = elRect.left - relativeRect.left;
-    return {
-        top,
-        left,
-        bottom: top + elRect.height,
-        right: left + elRect.width,
-    }
 }
 
 function scrollToTargetAndHighlight(event) {
