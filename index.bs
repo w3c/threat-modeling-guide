@@ -734,9 +734,21 @@ An [=adverse impact=]. This Guide mainly uses "harm" when referring to
 harms modeling or to external frameworks that use that term.
 </dd>
 
-<dt><dfn>impact</dfn> / <dfn data-lt="adverse impact|adverse impacts">adverse impact</dfn></dt>
+<dt><dfn>impact</dfn></dt>
 <dd>
-An impact is a consequence produced by a [=threat=], [=risk=], event, design choice, implementation choice, deployment condition, or use of the [=system under analysis=]. When the consequence is negative and relevant to threat modeling, this Guide calls it an adverse impact. This Guide uses the more general term "impact" when the consequence is not necessarily adverse, or when it is following the terminology of another source [[NIST-SP800-30R1]].
+  An impact is a consequence of a [=threat=], [=risk=], event, design choice,
+  implementation choice, deployment condition, or use of the
+  [=system under analysis=].
+  An impact can be positive or negative.
+  This Guide also uses the term “impact” when following the terminology of
+  sources such as [[NIST-SP800-30R1]].
+</dd>
+
+<dt><dfn data-lt="adverse impact|adverse impacts">adverse impact</dfn></dt>
+<dd>
+  An adverse impact is an [=impact=] that takes the form of harm relevant
+  to threat modeling. Examples include loss of privacy, loss of access
+  to a service, and financial loss.
 </dd>
 
 <dt><dfn>out of scope</dfn></dt>
